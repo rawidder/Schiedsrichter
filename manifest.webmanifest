@@ -1,7 +1,7 @@
 {
   "name": "Du bist der Schiri",
   "short_name": "Schiri",
-  "description": "Fußballspiel, in dem du der Schiedsrichter bist",
+  "description": "Fußball- und Basketballspiel, in dem du der Schiedsrichter bist",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

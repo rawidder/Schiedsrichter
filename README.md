@@ -1,6 +1,9 @@
 # Du bist der Schiri
 
-Ein Fußballspiel für Kinder: Das Spiel läuft von allein, und du bist der Schiedsrichter. Pfeife bei Foul, Handspiel, Schwalbe und Abseits, zeige Gelb oder Rot und sieh dir die Szene in Zeitlupe an.
+Ein Spiel für Kinder: Fußball oder Basketball läuft von allein, und du bist der Schiedsrichter. Du pfeifst, entscheidest und siehst dir die Szene in Zeitlupe an.
+
+- Fußball: Foul, Handspiel, Schwalbe, Abseits, Gelbe und Rote Karten
+- Basketball: Foul, Aus, Schrittfehler, Doppeldribbling, Einwurf und Freiwürfe
 
 Spielen: https://rawidder.github.io/Schiedsrichter/
 

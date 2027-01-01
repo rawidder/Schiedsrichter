@@ -35,7 +35,7 @@ button:disabled{opacity:.35}
 </style>
 <div id="hud" hidden><span class="n" id="na"></span><i id="ca"></i><b id="sc">0:0</b><i id="cb"></i><span class="n" id="nb"></span><b id="clock">0′</b></div>
 <div id="stage"><canvas id="cv" role="img" aria-label="Spielfeld mit laufendem Spiel"></canvas>
-<span id="tag" hidden>Zeitlupe</span><div id="tools"><button id="snd">Ton an</button><button id="quit" hidden>Ende</button></div>
+<span id="tag" hidden>Zeitlupe</span><div id="tools"><button id="snd">Ton an</button></div>
 <div id="toast" role="status" hidden></div><div id="card" hidden></div></div>
 <style>
 #dock{padding:14px 16px max(14px,env(safe-area-inset-bottom,0px));max-height:72%;overflow-y:auto;width:100%;max-width:620px;margin:0 auto}
@@ -43,6 +43,7 @@ button:disabled{opacity:.35}
 #play{justify-items:center}
 #wh{width:min(100%,360px);height:92px;border-radius:46px;font-size:34px;display:flex;align-items:center;justify-content:center;gap:14px;box-shadow:0 7px 0 var(--s)}
 #wh:active{transform:translateY(6px);box-shadow:0 1px 0 var(--s)}#wh svg{width:62px}
+#quit{width:min(100%,360px);margin-top:8px}#ver{text-align:center;font-size:14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .lt{background:var(--w);color:var(--k)}
 .team{display:flex;gap:8px;align-items:center}.team input{flex:1;font:800 16px Nunito,sans-serif;border:0;border-radius:12px;height:46px;padding:0 12px;background:var(--w);color:var(--k);user-select:text;-webkit-user-select:text}
@@ -57,14 +58,16 @@ button:disabled{opacity:.35}
 <div id="start"><h1>Du bist der Schiri</h1><div class="two" id="sport"><button data-s="f">Fußball</button><button data-s="b">Basketball</button></div><p id="ld"></p><div id="lv"></div>
 <div class="team"><button id="c0" aria-label="Farbe Team 1"></button><input id="t0" maxlength="14" aria-label="Name Team 1"></div>
 <div class="team"><button id="c1" aria-label="Farbe Team 2"></button><input id="t1" maxlength="14" aria-label="Name Team 2"></div>
-<button id="go">Anpfiff</button></div>
-<div id="play" hidden><button id="wh"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 6h56v13H40a17 17 0 1 1-30-1L4 17z" fill="#ffd91a"/><circle cx="25" cy="26" r="8" fill="#16140c"/><circle cx="27" cy="28" r="4" fill="#fffdf2"/><path d="M40 6h8v6h-8z" fill="#16140c"/></svg>Pfiff!</button></div>
+<button id="go">Anpfiff</button><p id="ver"></p></div>
+<div id="play" hidden><button id="wh"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 6h56v13H40a17 17 0 1 1-30-1L4 17z" fill="#ffd91a"/><circle cx="25" cy="26" r="8" fill="#16140c"/><circle cx="27" cy="28" r="4" fill="#fffdf2"/><path d="M40 6h8v6h-8z" fill="#16140c"/></svg>Pfiff!</button><button class="lt" id="quit">Spiel beenden</button></div>
+<div id="stop" hidden><h2>Spiel wirklich beenden?</h2><p>Sterne gibt es nur, wenn du bis zum Schluss pfeifst.</p><div class="two"><button class="lt" id="off">Ja, beenden</button><button id="on">Weiterspielen</button></div></div>
 <div id="ask" hidden><h2>Was war los?</h2><div class="two" id="opts"></div><div class="two"><button class="lt" id="none">Es war nichts</button><button class="lt" id="var"></button></div></div>
 <div id="cards" hidden><h2 id="cq"></h2><div class="three"><button class="lt" data-c="0">Keine Karte</button><button data-c="1" style="background:#ffec3d;color:#16140c;border:4px solid #16140c">Gelb</button><button data-c="2" style="background:#e0202b">Rot</button></div></div>
 <div id="fb" hidden><h2 id="ft"></h2><p id="fx"></p><button id="next">Weiter geht’s</button></div>
 <div id="end" hidden><h2 id="et"></h2><div id="stars"></div><div class="three" id="nums"></div><p id="em"></p><div class="two"><button class="lt" id="menu">Zum Menü</button><button id="again"></button></div></div>
 </div>
 <script>
+const VERSION='1.3';
 const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d'),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot;
 let PW=68,PH=105;const DUR=150,WIN=4; // Spielfeld in Metern, Spieldauer und Pfiff-Zeitfenster in Sekunden
 const COL=['#e0202b','#1b6fe0','#ffffff','#ff8a1f','#7a2fc0','#111111','#35c4e8'];
@@ -347,8 +350,8 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;
  draw(dt);requestAnimationFrame(loop)}
 
 // ---------- Bedienung ----------
-const PAN=['start','play','ask','cards','fb','end'];
-function show(p){PAN.forEach(i=>$(i).hidden=i!=p);$('dock').scrollTop=0;$('hud').hidden=p=='start';$('quit').hidden=p=='start'||p=='end'}
+const PAN=['start','play','stop','ask','cards','fb','end'];
+function show(p){PAN.forEach(i=>$(i).hidden=i!=p);$('dock').scrollTop=0;$('hud').hidden=p=='start';}
 let tt;function say(s){if(G.demo)return;$('toast').textContent=s;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,2400)}
 function hud(){for(const[i,n,k]of[[0,'na','ca'],[1,'nb','cb']]){$(n).textContent=SV.t[i];$(k).style.background=COL[SV.c[i]];$(k).style.boxShadow='0 0 0 1px #fff8'}$('sc').textContent=G.score.join(':')}
 let cur;
@@ -380,11 +383,11 @@ function resume(){unplay();$('card').hidden=true;const i=cur;G.ref.a=null;G.inc=
   h.x=x;h.y=y;G.ball={x:x+1.5,y:y+.3,z:0};h.f=1;for(const p of G.ps)if(p!=h&&!p.gk){const d=hyp(p.x-x,p.y-y)||.1;if(d<9){p.x=clamp(x+(p.x-x)/d*9,2,66);p.y=clamp(y+(p.y-y)/d*9,3,102)}}
   take(h,1.5);G.still=G.t+1.3;if(i&&i.type)say('Freistoß für '+SV.t[t])}
  pfiff([.15]);show('play')}
-function finish(){G.mode='stop';pfiff([.25,.25,.8]);roar(.6,4);$('toast').hidden=true;const all=G.ok+G.bad+G.miss,q=all?G.ok/all:0,s=q>=.8?3:q>=.6?2:q>=.35?1:0,l=G.lv;stars()[l]=Math.max(stars()[l],s);save();
- $('et').textContent=['Das wird noch!','Guter Anfang!','Starker Schiri!','Weltklasse-Schiri!'][s];
+function finish(early){G.mode='stop';pfiff([.25,.25,.8]);roar(.6,4);$('toast').hidden=true;const all=G.ok+G.bad+G.miss,q=all?G.ok/all:0,s=early?0:q>=.8?3:q>=.6?2:q>=.35?1:0,l=G.lv;stars()[l]=Math.max(stars()[l],s);save();
+ $('et').textContent=early?'Abgepfiffen!':['Das wird noch!','Guter Anfang!','Starker Schiri!','Weltklasse-Schiri!'][s];
  $('stars').innerHTML=[1,2,3].map(i=>`<svg viewBox="0 0 24 24"><path d="M12 1l3.3 7 7.700 .9-5.700 5.200 1.500 7.700L12 18l-6.800 3.800 1.500-7.700L1 8.900 8.700 8z" fill="${i<=s?'#e0202b':'#0000002e'}"/></svg>`).join('');
  $('nums').innerHTML=[[G.ok,'richtig'],[G.bad,'falsch'],[G.miss,'übersehen']].map(([n,t])=>`<div class="num"><b>${n}</b>${t}</div>`).join('');
- const nx=s>1&&l<4;$('em').textContent=`${G.pts} Punkte. `+(nx?`Du darfst jetzt in der ${LV[l+1].f} pfeifen!`.replace('der Großes Finale','das große Finale').replace('in das große Finale pfeifen','das große Finale pfeifen'):s>1?'Du hast das große Finale gemeistert!':'Mit zwei Sternen steigst du auf.');
+ const nx=s>1&&l<4;$('em').textContent=`${G.pts} Punkte. `+(nx?`Du darfst jetzt in der ${LV[l+1].f} pfeifen!`.replace('der Großes Finale','das große Finale').replace('in das große Finale pfeifen','das große Finale pfeifen'):s>1?'Du hast das große Finale gemeistert!':early?'Spiel beim nächsten Mal bis zum Schluss, dann gibt es Sterne.':'Mit zwei Sternen steigst du auf.');
  $('again').textContent=nx?'Nächste Liga':'Nochmal';$('again').onclick=()=>{if(nx)SV.lv=l+1;begin()};show('end')}
 function begin(){audio();hush();save();fresh(false);cur=null;cam.x=PW/2;cam.y=PH/2;$('card').hidden=true;hud();show('play');pfiff([.5]);say(LV[G.lv].f+': Los geht’s!')}
 function menu(){unplay&&G&&unplay();if(AC)crowd.gain.cancelScheduledValues(0),crowd.gain.value=0;fresh(true);$('toast').hidden=$('card').hidden=true;levels();show('start')}
@@ -393,7 +396,7 @@ function teams(){for(const i of[0,1]){$('t'+i).value=SV.t[i];$('c'+i).style.back
 $('lv').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){SV.lv=+b.dataset.l;save();levels()}};
 $('sport').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.s==SV.sp)return;SV.sp=b.dataset.s;setSport();SV.lv=0;while(SV.lv<4&&stars()[SV.lv]>1)SV.lv++;save();menu()};
 for(const i of[0,1]){$('t'+i).oninput=e=>{SV.t[i]=e.target.value.trim()||'Team '+(i+1);save()};$('c'+i).onclick=()=>{do SV.c[i]=(SV.c[i]+1)%COL.length;while(SV.c[i]==SV.c[1-i]);teams();save()}}
-$('go').onclick=begin;$('wh').onclick=whistle;$('menu').onclick=menu;$('quit').onclick=menu;$('next').onclick=resume;
+$('go').onclick=begin;$('wh').onclick=whistle;$('menu').onclick=menu;$('quit').onclick=()=>{if(G.mode!='play')return;G.mode='pause';show('stop')};$('on').onclick=()=>{G.mode='play';show('play')};$('off').onclick=()=>finish(true);$('ver').textContent='Version '+VERSION;$('next').onclick=resume;
 $('opts').onclick=e=>{const b=e.target.closest('button');b&&verdict(b.dataset.o)};$('none').onclick=()=>{if(cur&&cur.type){unplay();G.miss++;fb('Doch, da war was!',cur.say)}else verdict(null)};
 $('var').onclick=()=>{G.vars--;replay(cur);vbtn()};$('cards').onclick=e=>{const b=e.target.closest('[data-c]');b&&card(+b.dataset.c)};
 const sn=()=>$('snd').textContent=SV.mute?'Ton aus':'Ton an';$('snd').onclick=()=>{SV.mute=!SV.mute;save();sn();audio();if(AC)hush();if(AC&&G.demo)crowd.gain.value=0};
